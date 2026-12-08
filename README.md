@@ -64,6 +64,8 @@ C 24,30,39
 
 ## Тесты
 
+[![Проверки Python](https://github.com/SidOxiD/cub3d-python/actions/workflows/ci.yml/badge.svg)](https://github.com/SidOxiD/cub3d-python/actions/workflows/ci.yml)
+
 ```sh
 python -m pip install -r requirements-dev.txt
 pytest -q

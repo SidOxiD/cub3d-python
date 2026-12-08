@@ -1,4 +1,3 @@
-import re
 from pathlib import Path
 
 from .errors import SceneFormatError
@@ -11,9 +10,12 @@ STARTS = "NSEW"
 
 def parse_color(value: str, line: int = 0) -> Color:
     prefix = f"строка {line}: " if line else ""
-    if not re.fullmatch(r"[ \t]*[0-9]{1,3}[ \t]*(,[ \t]*[0-9]{1,3}[ \t]*){2}", value):
+    parts = [part.strip(" \t") for part in value.split(",")]
+    if len(parts) != 3 or any(
+        not part.isascii() or not part.isdecimal() or len(part) > 3 for part in parts
+    ):
         raise SceneFormatError(prefix + "цвет должен содержать три целых числа RGB")
-    red, green, blue = map(int, value.split(","))
+    red, green, blue = map(int, parts)
     if max(red, green, blue) > 255:
         raise SceneFormatError(prefix + "компоненты RGB должны быть в диапазоне 0–255")
     return red, green, blue

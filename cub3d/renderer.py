@@ -13,10 +13,7 @@ from .raycast import camera_x, cast_ray, ray_direction, texture_x, wall_span
 
 def load_columns(path: Path) -> list[pygame.Surface]:
     try:
-        # Blit быстрее, если формат пикселей совпадает с форматом целевой поверхности.
-        loaded = pygame.image.load(path)
-        image = pygame.Surface(loaded.get_size(), depth=32)
-        image.blit(loaded, (0, 0))
+        image = pygame.image.load(path)
     except (pygame.error, OSError) as error:
         raise CubError(f"не удалось загрузить текстуру {path}: {error}") from error
     if image.get_width() != image.get_height():
@@ -25,40 +22,31 @@ def load_columns(path: Path) -> list[pygame.Surface]:
 
 
 class Renderer:
-    def __init__(self, scene: Scene, size: tuple[int, int], column_width: int = 1) -> None:
+    def __init__(self, scene: Scene, size: tuple[int, int]) -> None:
         self.scene = scene
         self.textures = {key: load_columns(path) for key, path in scene.textures.items()}
         self.width, self.height = size
-        self.columns = [
-            (x, min(column_width, self.width - x), camera_x(x, self.width))
-            for x in range(0, self.width, column_width)
-        ]
 
     def render(self, surface: pygame.Surface, player: Player) -> None:
         surface.fill(self.scene.ceiling)
         surface.fill(self.scene.floor, (0, self.height // 2, self.width, self.height))
         position = player.x, player.y
         plane = player.plane
-        for x, width, cam in self.columns:
+        for x in range(self.width):
+            cam = camera_x(x, self.width)
             hit = cast_ray(self.scene, position, ray_direction(player.direction, plane, cam))
             top, bottom = wall_span(self.height, hit.distance)
             texture = self.textures[hit.facing]
             source = texture[texture_x(hit.wall_x, hit.facing, len(texture))]
-            draw_top, draw_bottom = max(0, top), min(bottom, self.height)
-            full_height = bottom - top
-            if full_height > self.height:
-                source_height = source.get_height()
-                first = (draw_top - top) * source_height // full_height
-                last = ((draw_bottom - top) * source_height + full_height - 1) // full_height
-                source = source.subsurface((0, first, 1, last - first))
-            strip = pygame.transform.scale(source, (width, draw_bottom - draw_top))
-            surface.blit(strip, (x, draw_top))
+            # Pygame сам обрезает полосу по границам кадра при blit.
+            strip = pygame.transform.scale(source, (1, bottom - top))
+            surface.blit(strip, (x, top))
 
 
-def run(scene: Scene, size: tuple[int, int], column_width: int) -> None:
+def run(scene: Scene, size: tuple[int, int]) -> None:
     try:
         surface = pygame.display.set_mode(size)
-        renderer = Renderer(scene, size, column_width)
+        renderer = Renderer(scene, size)
         player = Player.from_scene(scene)
         clock = pygame.time.Clock()
         caption_time = 0.0
@@ -100,7 +88,7 @@ def benchmark(scene: Scene, frames: int, window: bool = False) -> float:
     size = (960, 600)
     try:
         surface = pygame.display.set_mode(size) if window else pygame.Surface(size)
-        renderer = Renderer(scene, size, column_width=1)
+        renderer = Renderer(scene, size)
         player = Player.from_scene(scene)
         for frame in range(30 + frames):
             if frame == 30:

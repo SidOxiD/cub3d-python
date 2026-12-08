@@ -14,7 +14,9 @@ from .raycast import camera_x, cast_ray, ray_direction, wall_span
 def load_columns(path: Path) -> list[pygame.Surface]:
     try:
         # Blit быстрее, если формат пикселей совпадает с форматом целевой поверхности.
-        image = pygame.image.load(path).convert(pygame.Surface((1, 1)))
+        loaded = pygame.image.load(path)
+        image = pygame.Surface(loaded.get_size(), depth=32)
+        image.blit(loaded, (0, 0))
     except (pygame.error, OSError) as error:
         raise CubError(f"не удалось загрузить текстуру {path}: {error}") from error
     if image.get_width() != image.get_height():

@@ -41,12 +41,12 @@ def test_irregular() -> None:
         ("open_space", "строка 10, колонка 3: карта не замкнута"),
         ("invalid_tile", "строка 11, колонка 2: недопустимый символ"),
         ("two_players", "строка 10, колонка 3: второй игрок"),
-        ("no_player", "отсутствует игрок"),
+        ("no_player", "на карте отсутствует игрок"),
         ("blank_line", "строка 12: пустая строка"),
         ("bad_color", "строка 6: компоненты RGB"),
         ("missing_texture", "строка 1: текстура не найдена"),
         ("duplicate", "строка 7: повтор"),
-        ("missing_element", "отсутствуют элементы SO"),
+        ("missing_element", "строка 8: отсутствуют элементы SO"),
     ],
 )
 def test_invalid_maps(name: str, message: str, capsys: pytest.CaptureFixture[str]) -> None:

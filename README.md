@@ -86,8 +86,8 @@ python -m tools.render_png maps/maze.cub docs/screenshot.png
 
 | Сцена | Режим | Размер | Ширина полосы | мс/кадр | FPS | Машина |
 | --- | --- | --- | ---: | ---: | ---: | --- |
-| `maps/maze.cub` | С окном | 960×600 | 1 | 5,52 | 181,11 | Intel Core i7-6700K, Windows, Python 3.12.16 |
-| `maps/maze.cub` | Без окна | 960×600 | 1 | 5,19 | 192,74 | Intel Core i7-6700K, Windows, Python 3.12.16 |
+| `maps/maze.cub` | С окном | 960×600 | 1 | 12,50 | 79,98 | Intel Core i7-6700K, Windows, Python 3.12.16 |
+| `maps/maze.cub` | Без окна | 960×600 | 1 | 13,82 | 72,35 | Intel Core i7-6700K, Windows, Python 3.12.16 |
 
 ## Автор
 

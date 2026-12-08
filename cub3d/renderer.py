@@ -8,7 +8,7 @@ import pygame  # noqa: E402
 from .errors import CubError
 from .model import Scene
 from .player import Player
-from .raycast import camera_x, cast_ray, ray_direction, wall_span
+from .raycast import camera_x, cast_ray, ray_direction, texture_x, wall_span
 
 
 def load_columns(path: Path) -> list[pygame.Surface]:
@@ -42,8 +42,17 @@ class Renderer:
         for x, width, cam in self.columns:
             hit = cast_ray(self.scene, position, ray_direction(player.direction, plane, cam))
             top, bottom = wall_span(self.height, hit.distance)
-            shade = 110 if hit.side == 0 else 170
-            surface.fill((shade, shade, shade), (x, top, width, bottom - top))
+            texture = self.textures[hit.facing]
+            source = texture[texture_x(hit.wall_x, hit.facing, len(texture))]
+            draw_top, draw_bottom = max(0, top), min(bottom, self.height)
+            full_height = bottom - top
+            if full_height > self.height:
+                source_height = source.get_height()
+                first = (draw_top - top) * source_height // full_height
+                last = ((draw_bottom - top) * source_height + full_height - 1) // full_height
+                source = source.subsurface((0, first, 1, last - first))
+            strip = pygame.transform.scale(source, (width, draw_bottom - draw_top))
+            surface.blit(strip, (x, draw_top))
 
 
 def run(scene: Scene, size: tuple[int, int], column_width: int) -> None:

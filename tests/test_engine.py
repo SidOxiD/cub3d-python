@@ -100,6 +100,7 @@ def test_headless_frame(room: Scene) -> None:
     renderer = Renderer(scene, surface.get_size())
     renderer.render(surface, Player.from_scene(scene))
     assert tuple(surface.get_at((48, 9)))[:3] == scene.ceiling
-    assert tuple(surface.get_at((48, 10)))[:3] != scene.ceiling
+    texture = pygame.image.load(scene.textures["NO"])
+    assert surface.get_at((48, 10)) == texture.get_at((32, 0))
     assert tuple(surface.get_at((48, 49)))[:3] != scene.floor
     assert tuple(surface.get_at((48, 50)))[:3] == scene.floor

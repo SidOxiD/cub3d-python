@@ -87,14 +87,20 @@ def capture(scene: Scene, path: Path) -> None:
     pygame.image.save(surface, path)
 
 
-def benchmark(scene: Scene, frames: int) -> float:
+def benchmark(scene: Scene, frames: int, window: bool = False) -> float:
     size = (960, 600)
-    surface = pygame.Surface(size)
-    renderer = Renderer(scene, size, column_width=1)
-    player = Player.from_scene(scene)
-    for _ in range(30):
-        renderer.render(surface, player)
-    start = perf_counter()
-    for _ in range(frames):
-        renderer.render(surface, player)
-    return perf_counter() - start
+    try:
+        surface = pygame.display.set_mode(size) if window else pygame.Surface(size)
+        renderer = Renderer(scene, size, column_width=1)
+        player = Player.from_scene(scene)
+        for frame in range(30 + frames):
+            if frame == 30:
+                start = perf_counter()
+            renderer.render(surface, player)
+            if window:
+                pygame.event.pump()
+                pygame.display.flip()
+        return perf_counter() - start
+    finally:
+        if window:
+            pygame.display.quit()

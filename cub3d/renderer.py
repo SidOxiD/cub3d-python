@@ -3,7 +3,7 @@ from pathlib import Path
 from time import perf_counter
 
 os.environ.setdefault("PYGAME_HIDE_SUPPORT_PROMPT", "1")
-import pygame
+import pygame  # noqa: E402
 
 from .errors import CubError
 from .model import Scene
@@ -11,11 +11,21 @@ from .player import Player
 from .raycast import camera_x, cast_ray, ray_direction, wall_span
 
 
+def load_columns(path: Path) -> list[pygame.Surface]:
+    try:
+        # Blit быстрее, если формат пикселей совпадает с форматом целевой поверхности.
+        image = pygame.image.load(path).convert(pygame.Surface((1, 1)))
+    except (pygame.error, OSError) as error:
+        raise CubError(f"не удалось загрузить текстуру {path}: {error}") from error
+    if image.get_width() != image.get_height():
+        raise CubError(f"текстура должна быть квадратной: {path}")
+    return [image.subsurface((x, 0, 1, image.get_height())) for x in range(image.get_width())]
+
+
 class Renderer:
-    def __init__(
-        self, scene: Scene, size: tuple[int, int], column_width: int = 1
-    ) -> None:
+    def __init__(self, scene: Scene, size: tuple[int, int], column_width: int = 1) -> None:
         self.scene = scene
+        self.textures = {key: load_columns(path) for key, path in scene.textures.items()}
         self.width, self.height = size
         self.columns = [
             (x, min(column_width, self.width - x), camera_x(x, self.width))
@@ -66,3 +76,23 @@ def run(scene: Scene, size: tuple[int, int], column_width: int) -> None:
         raise CubError(str(error)) from error
     finally:
         pygame.display.quit()
+
+
+def capture(scene: Scene, path: Path) -> None:
+    size = (960, 600)
+    surface = pygame.Surface(size)
+    Renderer(scene, size).render(surface, Player.from_scene(scene))
+    pygame.image.save(surface, path)
+
+
+def benchmark(scene: Scene, frames: int) -> float:
+    size = (960, 600)
+    surface = pygame.Surface(size)
+    renderer = Renderer(scene, size, column_width=1)
+    player = Player.from_scene(scene)
+    for _ in range(30):
+        renderer.render(surface, player)
+    start = perf_counter()
+    for _ in range(frames):
+        renderer.render(surface, player)
+    return perf_counter() - start

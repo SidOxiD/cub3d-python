@@ -83,13 +83,13 @@ def parse_scene(filename: str | Path) -> Scene:
         index = len(lines)
     missing = REQUIRED - elements.keys()
     if missing:
-        raise SceneFormatError(f"строка {index + 1}: отсутствуют элементы {', '.join(sorted(missing))}")
+        raise SceneFormatError(
+            f"строка {index + 1}: отсутствуют элементы {', '.join(sorted(missing))}"
+        )
     rows = lines[index:]
     while rows and not rows[-1].strip():
         rows.pop()
-    textures = {
-        key: texture_path(elements[key][0], path.parent, elements[key][1]) for key in WALLS
-    }
+    textures = {key: texture_path(elements[key][0], path.parent, elements[key][1]) for key in WALLS}
     floor = parse_color(*elements["F"])
     ceiling = parse_color(*elements["C"])
     grid, start, direction = parse_map(rows, index + 1)

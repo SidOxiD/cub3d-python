@@ -64,6 +64,8 @@ C 24,30,39
 
 ## Тесты
 
+[![Проверки Python](https://github.com/SidOxiD/cub3d-python/actions/workflows/ci.yml/badge.svg)](https://github.com/SidOxiD/cub3d-python/actions/workflows/ci.yml)
+
 ```sh
 python -m pip install -r requirements-dev.txt
 pytest -q
@@ -91,4 +93,4 @@ python -m tools.render_png maps/maze.cub docs/screenshot.png
 
 ## Автор
 
-Группа **итмо-24**. ФИО нужно указать перед сдачей.
+**Сидоров Иван Юрьевич**, группа **итмо-24**.
